@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [debug, asan, tsan]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build libgtest-dev libkqueue-dev
+      - name: Configure (epoll + poll, and kqueue via libkqueue)
+        run: cmake --preset ${{ matrix.preset }} -DRS_WITH_LIBKQUEUE=ON
+      - run: cmake --build --preset ${{ matrix.preset }}
+      - run: ctest --preset ${{ matrix.preset }}
+
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install ninja googletest
+      - run: cmake --preset debug
+      - run: cmake --build --preset debug
+      - name: Test (native kqueue + poll)
+        run: ctest --preset debug

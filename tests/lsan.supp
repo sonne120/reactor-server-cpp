@@ -1,0 +1,2 @@
+# libkqueue (Linux emulation used only in CI) keeps a per-kqueue allocation alive.
+leak:libkqueue
