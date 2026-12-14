@@ -328,23 +328,6 @@ return diff == 0;
 
 A valid token only **authenticates** the client. **Authorization** happens per command: the handler chain checks the token's `scope` against the scope each command requires (see [Client commands](#client-commands)).
 
-## Defensive limits
-
-| Threat             | Defence                                 | Limit              |
-|--------------------|-----------------------------------------|--------------------|
-| No `AUTH` sent     | auth deadline, per-loop sweep           | 5 s                |
-| Idle or dead peer  | idle timeout + `SO_KEEPALIVE`           | 60 s               |
-| Huge length prefix | rejected before buffering the body      | 64 KiB             |
-| Slow subscriber    | drop frames, then disconnect            | 1 MiB / 1000 drops |
-| Command flood      | token bucket; close after 20 violations | 200/s, burst 400   |
-| Subscription spam  | cap per connection                      | 64                 |
-| Too many clients   | cap at accept                           | 10 000             |
-| Token guessing     | one `AUTH` attempt, then close          | —                  |
-| `alg:none`         | only `HS256` accepted                   | —                  |
-| MAC timing attack  | constant-time compare                   | —                  |
-| fd exhaustion      | spare fd: accept and close on `EMFILE`  | —                  |
-| `SIGPIPE`          | `MSG_NOSIGNAL` / `SO_NOSIGPIPE`         | —                  |
-
 ## Build and run
 
 ```bash
