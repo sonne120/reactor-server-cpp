@@ -31,7 +31,7 @@ jobs:
             sanitizer: true
           - name: Linux TSan
             os: ubuntu-24.04
-            cmake: -DCMAKE_BUILD_TYPE=Debug -DRS_WITH_LIBKQUEUE=ON -DRS_ENABLE_TSAN=ON
+            cmake: -DCMAKE_BUILD_TYPE=Debug -DRS_ENABLE_TSAN=ON
             sanitizer: true
           - name: macOS Release
             os: macos-latest
