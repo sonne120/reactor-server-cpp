@@ -6,7 +6,6 @@
 #include <string_view>
 #include <vector>
 
-// Minimal "--key value" / "--flag" parser for the two demo programs.
 class Args {
 public:
     Args(int argc, char **argv) : args_(argv + 1, argv + argc) {}

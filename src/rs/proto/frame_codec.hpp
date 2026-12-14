@@ -9,10 +9,7 @@
 
 namespace rs::frame {
 
-// Wire format:   +----------------+------------------------+
-//                | u32 length, BE |  payload (length bytes) |
-//                +----------------+------------------------+
-// TCP is a byte stream; the prefix restores message boundaries.
+// Frame: u32 big-endian length + payload.
 
 inline constexpr std::size_t kHeader = 4;
 
@@ -36,8 +33,7 @@ struct Decoded {
     std::string payload;
 };
 
-// Extracts one frame from the front of `in`. A length above `maxPayload` is a
-// protocol violation (and a memory DoS attempt): the caller must drop the peer.
+// Takes one frame from `in`; TooLarge: drop the peer.
 inline Decoded decode(Buffer &in, std::size_t maxPayload)
 {
     if (in.readable() < kHeader) return {Status::NeedMore, {}};

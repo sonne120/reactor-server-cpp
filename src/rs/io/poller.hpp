@@ -12,7 +12,7 @@ class Channel;
 
 enum class PollerKind { Auto, Epoll, Kqueue, Poll };
 
-// Strategy: the readiness-notification mechanism behind an EventLoop.
+// Readiness backend for an EventLoop.
 class Poller : NonCopyable {
 public:
     virtual ~Poller() = default;
@@ -22,7 +22,7 @@ public:
     virtual void remove(Channel *ch) = 0;
     virtual bool has(const Channel *ch) const = 0;
 
-    // Factory Method: the best backend for this OS, or the one asked for.
+    // auto picks the best backend for the OS.
     static std::unique_ptr<Poller> create(PollerKind kind = PollerKind::Auto);
     static std::vector<PollerKind> available();
     static const char *name(PollerKind kind) noexcept;

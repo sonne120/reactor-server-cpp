@@ -16,10 +16,7 @@ namespace rs {
 
 class Channel;
 
-// Reactor: one per thread. Demultiplexes readiness events (Poller strategy),
-// runs timers, and executes tasks posted from other threads (Command queue).
-//
-//   loop() { while (!quit) { poll(timeout) -> dispatch channels -> run timers -> run posted tasks } }
+// One loop per thread: I/O events, timers, posted tasks.
 class EventLoop : NonCopyable {
 public:
     using Task = std::function<void()>;
@@ -61,7 +58,7 @@ private:
     std::atomic<bool> looping_{false};
     std::atomic<std::uint64_t> iterations_{0};
 
-    // Waker: eventfd on Linux, a non-blocking pipe elsewhere; works with every Poller.
+    // Waker: eventfd on Linux, else a pipe.
     UniqueFd wakeRead_, wakeWrite_;
     std::unique_ptr<Channel> wakeChannel_;
 

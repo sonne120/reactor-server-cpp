@@ -12,7 +12,7 @@
 
 namespace rs {
 
-// Per-connection protocol state, stored in TcpConnection::context(). Loop thread only.
+// Per-connection protocol state (loop thread).
 struct Session {
     using Clock = std::chrono::steady_clock;
 

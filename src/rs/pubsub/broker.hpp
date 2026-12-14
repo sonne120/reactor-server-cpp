@@ -17,14 +17,7 @@ namespace rs {
 class EventLoop;
 class TcpConnection;
 
-// Mediator between publishers and subscribers (Observer at topic granularity).
-//
-// Sharded by I/O loop: each loop owns the subscription tables of its own connections,
-// so subscribe/deliver never take a lock. publish() encodes the frame once and posts
-// one delivery task per loop:
-//
-//   publish(topic) --encode once--> shared frame --post--> loop 1: subscribers on loop 1
-//                                               \--post--> loop 2: subscribers on loop 2
+// Pub/sub, sharded per I/O loop: lock-free delivery.
 class Broker : NonCopyable {
 public:
     Broker(const std::vector<EventLoop *> &loops, std::shared_ptr<const BackpressurePolicy> policy, Metrics &metrics);
@@ -34,7 +27,7 @@ public:
     bool unsubscribe(const TcpConnectionPtr &conn, const std::string &pattern);
     void unsubscribeAll(const TcpConnectionPtr &conn);
 
-    // Any thread. Returns the sequence number assigned to the message.
+    // Any thread; returns the message seq.
     std::uint64_t publish(std::string_view topic, std::string_view payload);
 
     std::size_t subscriptions() const noexcept { return subscriptions_.load(std::memory_order_relaxed); }

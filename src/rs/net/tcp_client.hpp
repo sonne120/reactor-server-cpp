@@ -15,13 +15,7 @@ namespace rs {
 
 class EventLoop;
 
-// Connector (Acceptor-Connector, active side) + automatic reconnect.
-//
-//   Disconnected --connect()--> Connecting --writable & SO_ERROR==0--> Connected
-//        ^                          |  error / timeout                     |
-//        +---- retry after backoff -+--------------------------------------+ (peer closed)
-//
-// Backoff: 250 ms doubling to 30 s, with +-25 % jitter so restarted clients don't stampede.
+// Client connector with jittered exponential reconnect.
 class TcpClient : NonCopyable {
 public:
     enum class State { Disconnected, Connecting, Connected };

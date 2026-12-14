@@ -87,7 +87,7 @@ void Broker::sendTo(Subscribers &subs, const std::shared_ptr<const std::string> 
     for (auto it = subs.begin(); it != subs.end();) {
         Subscriber &sub = it->second;
         const TcpConnectionPtr conn = sub.conn.lock();
-        if (!conn || !conn->connected()) {         // lazily drop subscribers that went away
+        if (!conn || !conn->connected()) {         // drop dead subscribers
             it = subs.erase(it);
             subscriptions_.fetch_sub(1, std::memory_order_relaxed);
             continue;

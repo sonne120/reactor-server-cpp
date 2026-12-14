@@ -11,7 +11,7 @@
 #include <unistd.h>
 
 #ifndef MSG_NOSIGNAL
-#  define MSG_NOSIGNAL 0                                    // macOS: SO_NOSIGPIPE per socket instead
+#  define MSG_NOSIGNAL 0                                    // macOS uses SO_NOSIGPIPE
 #endif
 
 namespace rs::sockets {

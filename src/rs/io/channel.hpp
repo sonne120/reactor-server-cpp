@@ -16,10 +16,9 @@ inline constexpr std::uint32_t Readable = 1u << 0;
 inline constexpr std::uint32_t Writable = 1u << 1;
 inline constexpr std::uint32_t Error    = 1u << 2;
 inline constexpr std::uint32_t Hangup   = 1u << 3;
-} // namespace ev
+} 
 
-// One fd's registration in one EventLoop (Observer of readiness events).
-// Not owning: the fd belongs to whoever owns the Channel.
+// One fd's registration in an EventLoop (non-owning).
 class Channel : NonCopyable {
 public:
     using Callback = std::function<void()>;
@@ -32,7 +31,7 @@ public:
     void onClose(Callback cb) { closeCb_ = std::move(cb); }
     void onError(Callback cb) { errorCb_ = std::move(cb); }
 
-    // Guards against the owner being destroyed while one of its callbacks runs.
+    // Keeps the owner alive during callbacks.
     void tie(const std::shared_ptr<void> &owner) { tie_ = owner; tied_ = true; }
 
     void enableReading()  { interest_ |= ev::Readable; update(); }

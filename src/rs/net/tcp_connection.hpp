@@ -17,11 +17,7 @@ namespace rs {
 class Channel;
 class EventLoop;
 
-// One established TCP connection, owned by exactly one EventLoop.
-// Public methods are thread-safe unless marked "loop thread".
-//
-// Output is a queue of shared, immutable chunks: a broadcast frame is encoded
-// once and referenced by every subscriber's queue, then written with sendmsg(iov[]).
+// One TCP connection, owned by exactly one EventLoop.
 class TcpConnection : public std::enable_shared_from_this<TcpConnection>, NonCopyable {
 public:
     enum class State { Connecting, Connected, Disconnecting, Disconnected };

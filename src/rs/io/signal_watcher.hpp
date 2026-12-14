@@ -12,9 +12,7 @@ namespace rs {
 class Channel;
 class EventLoop;
 
-// Turns POSIX signals into ordinary loop events (self-pipe trick): the handler
-// only write()s the signal number, which is async-signal-safe; the callback
-// then runs on the loop thread where anything is allowed.
+// POSIX signals as loop events (self-pipe).
 class SignalWatcher : NonCopyable {
 public:
     SignalWatcher(EventLoop *loop, std::initializer_list<int> signals, std::function<void(int)> cb);

@@ -4,28 +4,59 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  linux:
-    runs-on: ubuntu-24.04
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        preset: [debug, asan, tsan]
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y ninja-build libgtest-dev libkqueue-dev
-      - name: Configure (epoll + poll, and kqueue via libkqueue)
-        run: cmake --preset ${{ matrix.preset }} -DRS_WITH_LIBKQUEUE=ON
-      - run: cmake --build --preset ${{ matrix.preset }}
-      - run: ctest --preset ${{ matrix.preset }}
+        include:
+          - name: Linux Debug
+            os: ubuntu-24.04
+            cmake: -DCMAKE_BUILD_TYPE=Debug -DRS_WITH_LIBKQUEUE=ON
+          - name: Linux Release
+            os: ubuntu-24.04
+            cmake: -DCMAKE_BUILD_TYPE=Release -DRS_WITH_LIBKQUEUE=ON
+          - name: Linux ASan + UBSan
+            os: ubuntu-24.04
+            cmake: -DCMAKE_BUILD_TYPE=Debug -DRS_WITH_LIBKQUEUE=ON -DRS_ENABLE_SANITIZERS=ON
+            sanitizer: true
+          - name: Linux TSan
+            os: ubuntu-24.04
+            cmake: -DCMAKE_BUILD_TYPE=Debug -DRS_WITH_LIBKQUEUE=ON -DRS_ENABLE_TSAN=ON
+            sanitizer: true
+          - name: macOS Release
+            os: macos-14
+            cmake: -DCMAKE_BUILD_TYPE=Release
 
-  macos:
-    runs-on: macos-14
+    env:
+      TSAN_OPTIONS: halt_on_error=1
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+
     steps:
       - uses: actions/checkout@v4
-      - run: brew install ninja googletest
-      - run: cmake --preset debug
-      - run: cmake --build --preset debug
-      - name: Test (native kqueue + poll)
-        run: ctest --preset debug
+
+      - name: Install libkqueue
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libkqueue-dev
+
+      - name: Lower ASLR entropy for sanitizers
+        if: matrix.sanitizer
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+
+      - name: Configure
+        run: cmake -S . -B build ${{ matrix.cmake }}
+
+      - name: Build
+        run: cmake --build build --parallel 4
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

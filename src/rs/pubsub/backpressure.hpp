@@ -5,18 +5,16 @@
 
 namespace rs {
 
-// Strategy: what to do when a subscriber reads slower than we publish.
+// What to do with a slow subscriber.
 class BackpressurePolicy {
 public:
     enum class Decision { Send, Drop, Disconnect };
     virtual ~BackpressurePolicy() = default;
-    // `consecutiveDrops`: frames already dropped for this subscriber since its last successful send.
+    // `consecutiveDrops`: drops since the last send.
     virtual Decision decide(std::size_t queuedBytes, std::size_t frameBytes, std::uint32_t consecutiveDrops) const = 0;
 };
 
-// Queue below `soft`: send. Above: drop the frame (the client sees a gap in `seq`).
-// A subscriber that misses `maxDrops` frames in a row is not catching up:
-// disconnect it and free its memory.
+// Send below `soft`, else drop; disconnect after `maxDrops` in a row.
 class DropThenDisconnect final : public BackpressurePolicy {
 public:
     DropThenDisconnect(std::size_t soft, std::uint32_t maxDrops) : soft_(soft), maxDrops_(maxDrops) {}
@@ -31,7 +29,7 @@ private:
     std::uint32_t maxDrops_;
 };
 
-// Never drops: memory grows until the OS pushes back. Only for trusted, fast peers.
+// Never drops. Trusted peers only.
 class Unbounded final : public BackpressurePolicy {
 public:
     Decision decide(std::size_t, std::size_t, std::uint32_t) const override { return Decision::Send; }

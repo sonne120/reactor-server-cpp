@@ -4,7 +4,7 @@
 #include <string>
 #include <string_view>
 
-// Server -> client messages: one JSON object per frame.
+// Server -> client: one JSON object per frame.
 namespace rs::msg {
 
 std::string hello(std::string_view server, bool authRequired);
@@ -15,7 +15,7 @@ std::string data(std::string_view topic, std::uint64_t seq, std::int64_t tsMicro
 std::string pong();
 std::string bye(std::string_view reason);
 
-// Client -> server: "VERB args", e.g. "SUB ticks.*", "PUB chat hello world".
+// Client -> server: "VERB args".
 struct Command {
     std::string_view verb;
     std::string_view args;

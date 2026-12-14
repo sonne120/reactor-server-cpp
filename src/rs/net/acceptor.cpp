@@ -40,7 +40,7 @@ InetAddress Acceptor::localAddress() const { return sockets::localAddress(socket
 
 void Acceptor::handleRead()
 {
-    // Level-triggered, but drain the backlog anyway: one wake-up, many accepts.
+    // Drain the backlog: one wake-up, many accepts.
     for (int i = 0; i < 64; ++i) {
         InetAddress peer;
         const int fd = sockets::accept(socket_.get(), &peer);
@@ -60,8 +60,7 @@ void Acceptor::handleRead()
             return;
         case EMFILE:
         case ENFILE:
-            // Out of descriptors: the pending connection would keep the fd readable forever
-            // (busy loop). Free the spare fd, accept and close the peer, re-reserve.
+            // Out of fds: use the spare to accept and close.
             log::warn("accept: out of file descriptors, shedding a connection");
             spareFd_.reset();
             ::close(::accept(socket_.get(), nullptr, nullptr));

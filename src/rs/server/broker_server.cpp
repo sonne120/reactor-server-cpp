@@ -120,7 +120,7 @@ void BrokerServer::onMessage(const TcpConnectionPtr &conn, Buffer &in)
 
 void BrokerServer::sweep(LoopState &st)
 {
-    // One periodic pass per loop instead of one timer per connection.
+    // One sweep per loop, not a timer per connection.
     const auto now = Session::Clock::now();
     for (auto it = st.sessions.begin(); it != st.sessions.end();) {
         const TcpConnectionPtr conn = it->second.lock();

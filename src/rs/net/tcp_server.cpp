@@ -24,7 +24,7 @@ TcpServer::~TcpServer()
         c->loop()->runInLoop([c] { c->connectDestroyed(); });
     }
     connections_.clear();
-    pool_.stop();                                   // joins I/O threads after they ran the destroy tasks
+    pool_.stop();                                   // joins I/O threads
 }
 
 void TcpServer::start()
@@ -63,11 +63,11 @@ void TcpServer::newConnection(UniqueFd fd, const InetAddress &peer)
 
 void TcpServer::removeConnection(const TcpConnectionPtr &conn)
 {
-    // Called on the connection's I/O loop; the map lives on the base loop.
+    // Runs on the I/O loop; map lives on the base loop.
     base_->runInLoop([this, conn] {
         connections_.erase(conn->name());
         count_ = connections_.size();
-        // Destroy on its own loop *after* the current event handling finished.
+        // Destroy on its own loop, after this event.
         conn->loop()->queueInLoop([conn] { conn->connectDestroyed(); });
     });
 }

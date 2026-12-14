@@ -25,7 +25,7 @@ std::string authenticated(std::string_view subject)
 }
 std::string data(std::string_view topic, std::uint64_t seq, std::int64_t ts, std::string_view payload)
 {
-    // invalid UTF-8 in user payloads is replaced instead of throwing
+    // replace invalid UTF-8
     return json{{"type", "msg"}, {"topic", topic}, {"seq", seq}, {"ts", ts}, {"data", payload}}
         .dump(-1, ' ', false, json::error_handler_t::replace);
 }

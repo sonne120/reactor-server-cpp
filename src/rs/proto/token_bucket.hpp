@@ -5,7 +5,7 @@
 
 namespace rs {
 
-// Classic token bucket: `rate` tokens/s, bursts up to `capacity`.
+// Token bucket: `rate`/s, burst `capacity`.
 class TokenBucket {
 public:
     using Clock = std::chrono::steady_clock;

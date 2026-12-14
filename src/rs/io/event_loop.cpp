@@ -31,7 +31,7 @@ EventLoop::EventLoop(PollerKind kind) : owner_(std::this_thread::get_id()), poll
     t_loop = this;
 
 #if defined(__linux__)
-    // eventfd: one fd, 8-byte counter. Not pollable through libkqueue, so kqueue gets the pipe.
+    // libkqueue cannot poll eventfd: use the pipe.
     if (std::string_view(poller_->name()) != "kqueue") {
         const int efd = ::eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
         if (efd < 0) throwErrno("eventfd");
@@ -79,7 +79,7 @@ void EventLoop::loop()
         runPending();
         iterations_.fetch_add(1, std::memory_order_relaxed);
     }
-    runPending();                                   // let queued cleanups (close, destroy) finish
+    runPending();                                   // finish queued cleanups
     looping_ = false;
 }
 
@@ -101,7 +101,7 @@ void EventLoop::queueInLoop(Task task)
         const std::lock_guard lock(mutex_);
         pending_.push_back(std::move(task));
     }
-    // Wake if posted from another thread, or from a pending task (else it waits a full poll).
+    // Wake if cross-thread or from a pending task.
     if (!isInLoopThread() || runningPending_) wakeup();
 }
 
@@ -119,7 +119,7 @@ void EventLoop::runPending()
 
 TimerId EventLoop::runAfter(Duration delay, Task task)
 {
-    // TimerQueue is loop-local; ids are reserved via the queue on the loop thread.
+    // TimerQueue is loop-local.
     if (isInLoopThread()) return timers_.add(Clock::now() + delay, Duration::zero(), std::move(task));
     throw std::logic_error("runAfter must be called on the loop thread; use runInLoop");
 }

@@ -45,7 +45,7 @@ void TcpConnection::connectDestroyed()
 {
     loop_->assertInLoopThread();
     const State s = state();
-    if (s == State::Connected || s == State::Disconnecting) {   // torn down without handleClose (server exit)
+    if (s == State::Connected || s == State::Disconnecting) {   // server exit
         state_ = State::Disconnected;
         channel_->disableAll();
         if (connectionCb_) connectionCb_(shared_from_this());
@@ -53,7 +53,7 @@ void TcpConnection::connectDestroyed()
     channel_->remove();
 }
 
-// ---- outbound ---------------------------------------------------------------
+// Outbound
 
 void TcpConnection::send(std::string data) { send(std::make_shared<const std::string>(std::move(data))); }
 
@@ -75,7 +75,7 @@ void TcpConnection::sendInLoop(Payload data)
     queued_.fetch_add(data->size(), std::memory_order_relaxed);
     output_.push_back({std::move(data), 0});
 
-    if (!channel_->isWriting()) {             // nothing in flight: try right away, no extra poll
+    if (!channel_->isWriting()) {             // nothing in flight: write now
         if (!flush()) return;
     }
     const std::size_t now = queued_.load(std::memory_order_relaxed);
@@ -118,8 +118,7 @@ bool TcpConnection::flush()
     }
 
     if (output_.empty()) {
-        // Only watch EPOLLOUT while there is something to write: a level-triggered
-        // writable socket would otherwise wake the loop on every iteration.
+        // Watch EPOLLOUT only while data is queued.
         if (channel_->isWriting()) channel_->disableWriting();
         aboveHighWater_ = false;
         if (writeCompleteCb_) loop_->queueInLoop([self = shared_from_this()] { self->writeCompleteCb_(self); });
@@ -158,7 +157,7 @@ void TcpConnection::forceClose()
     }
 }
 
-// ---- inbound ----------------------------------------------------------------
+// Inbound
 
 void TcpConnection::handleRead()
 {
@@ -172,7 +171,7 @@ void TcpConnection::handleRead()
         }
         if (messageCb_) messageCb_(shared_from_this(), input_);
     } else if (n == 0) {
-        handleClose();                        // orderly FIN from the peer
+        handleClose();                        // peer sent FIN
     } else if (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR) {
         handleError();
         handleClose();

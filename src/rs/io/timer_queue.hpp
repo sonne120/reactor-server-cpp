@@ -18,8 +18,7 @@ struct TimerId {
     explicit operator bool() const noexcept { return seq != 0; }
 };
 
-// Min-heap of deadlines owned by one EventLoop. Cancellation is lazy:
-// a cancelled id is skipped when it reaches the top. O(log n) add/fire.
+// Min-heap of deadlines; lazy cancel.
 class TimerQueue {
 public:
     using Task = std::function<void()>;
@@ -27,10 +26,10 @@ public:
     TimerId add(Clock::time_point when, Duration interval, Task task);
     void cancel(TimerId id);
 
-    // Milliseconds until the next live deadline (clamped), or nullopt when empty.
+    // ms to the next deadline, or nullopt.
     std::optional<int> msUntilNext(Clock::time_point now) const;
 
-    // Runs every expired timer; repeating ones are re-armed. Returns how many ran.
+    // Runs expired timers; returns the count.
     std::size_t runExpired(Clock::time_point now);
 
     std::size_t size() const noexcept { return live_.size(); }

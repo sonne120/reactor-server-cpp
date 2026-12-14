@@ -8,12 +8,7 @@
 
 namespace rs {
 
-// Growable byte buffer with separate read/write indices (no memmove per read).
-//
-//   +-------------------+------------------+------------------+
-//   | consumed (free)   |  readable bytes  |  writable bytes  |
-//   +-------------------+------------------+------------------+
-//   0              readIndex          writeIndex           size
+// Growable byte buffer with read/write indices.
 class Buffer {
 public:
     explicit Buffer(std::size_t initial = 4096) : data_(initial) {}
@@ -30,9 +25,7 @@ public:
     void append(std::string_view s);
     void append(const void *p, std::size_t n) { append({static_cast<const char *>(p), n}); }
 
-    // Reads everything available with one readv() into the buffer plus a 64 KiB
-    // stack spill area, so an idle connection costs only `initial` bytes.
-    // Returns bytes read, 0 on EOF, -1 on error (errno set).
+    // One readv(); returns n, 0 on EOF, -1 on error.
     long readFd(int fd);
 
     std::uint32_t peekU32BE() const noexcept;

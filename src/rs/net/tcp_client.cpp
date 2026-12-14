@@ -28,7 +28,6 @@ TcpClient::~TcpClient()
         pendingChannel_->remove();
     }
     if (conn_) {
-        // The loop may not run again: tear the connection down synchronously.
         conn_->setCloseCallback({});
         conn_->connectDestroyed();
     }
@@ -59,7 +58,6 @@ void TcpClient::startConnect()
     const int rc = sockets::connect(pendingFd_.get(), server_);
     const int err = rc == 0 ? 0 : errno;
     if (rc == 0 || err == EINPROGRESS || err == EINTR) {
-        // Completion is signalled by writability; the real result is in SO_ERROR.
         pendingChannel_ = std::make_unique<Channel>(loop_, pendingFd_.get());
         pendingChannel_->onWrite([this] { handleConnectWritable(); });
         pendingChannel_->onError([this] { handleConnectWritable(); });
@@ -72,11 +70,10 @@ void TcpClient::startConnect()
 
 void TcpClient::handleConnectWritable()
 {
-    if (!pendingChannel_) return;             // error + writable can arrive in one dispatch
+    if (!pendingChannel_) return;
     loop_->cancel(timeoutTimer_);
     pendingChannel_->disableAll();
     pendingChannel_->remove();
-    // Not destroyed here: we are inside its callback. Freed on the next iteration.
     loop_->queueInLoop([ch = std::shared_ptr<Channel>(std::move(pendingChannel_))] {});
 
     if (const int err = sockets::socketError(pendingFd_.get())) {
@@ -136,4 +133,4 @@ void TcpClient::connectionClosed(const TcpConnectionPtr &c)
     scheduleRetry();
 }
 
-} // namespace rs
+}

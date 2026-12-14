@@ -1,12 +1,5 @@
-// rs-server: pub/sub broker on a multi-reactor TCP server.
-//
-//   rs-server [--bind 127.0.0.1] [--port 9555] [--threads 2] [--poller auto|epoll|kqueue|poll]
-//             [--demo-feed 50] [--log debug]
-//   rs-server token --sub alice [--scope broker:subscribe ...] [--ttl 3600]
-//
-// Auth is enabled when RS_JWT_SECRET is set (>= 16 bytes).
-#include "args.hpp"
 
+#include "args.hpp"
 #include "rs/auth/jwt.hpp"
 #include "rs/core/log.hpp"
 #include "rs/io/event_loop.hpp"
@@ -20,6 +13,10 @@
 namespace {
 constexpr const char *kIssuer = "rs-server";
 constexpr const char *kAudience = "rs-broker";
+
+
+//   rs-server [--bind 127.0.0.1] [--port 9555] [--threads 2] [--poller auto|epoll|kqueue|poll] [--demo-feed 50] [--log debug]
+//   rs-server token --sub alice [--scope broker:subscribe ...] [--ttl 3600]
 
 int mintToken(const Args &a, const std::string &secret)
 {

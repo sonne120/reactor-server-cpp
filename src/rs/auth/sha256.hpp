@@ -9,7 +9,7 @@ namespace rs::crypto {
 
 using Digest256 = std::array<std::uint8_t, 32>;
 
-// FIPS 180-4 SHA-256, streaming. No dependencies; checked against NIST vectors.
+// Streaming SHA-256 (FIPS 180-4).
 class Sha256 {
 public:
     Sha256() noexcept { reset(); }
@@ -32,7 +32,7 @@ private:
 // RFC 2104 HMAC over SHA-256.
 Digest256 hmacSha256(std::string_view key, std::string_view message) noexcept;
 
-// Compares in time independent of where the first mismatch is (no timing oracle).
+// Constant-time compare.
 bool constantTimeEqual(std::string_view a, std::string_view b) noexcept;
 
 std::string_view asView(const Digest256 &d) noexcept;

@@ -11,8 +11,7 @@ namespace rs {
 
 class EventLoop;
 
-// Acceptor (Schmidt's Acceptor-Connector): owns the listening socket, turns
-// readiness into connected sockets and hands them off. Knows nothing about protocols.
+// Owns the listening socket; hands off accepted fds.
 class Acceptor : NonCopyable {
 public:
     using NewConnection = std::function<void(UniqueFd fd, const InetAddress &peer)>;
@@ -33,7 +32,7 @@ private:
     Channel channel_;
     NewConnection cb_;
     bool listening_ = false;
-    UniqueFd spareFd_;        // reserved fd for graceful EMFILE handling
+    UniqueFd spareFd_;        // spare fd for EMFILE
 };
 
 } // namespace rs

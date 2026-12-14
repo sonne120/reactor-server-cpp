@@ -1,4 +1,4 @@
-// The three Poller strategies. Each one is small enough to compare side by side.
+// epoll, kqueue and poll backends.
 #include "rs/core/error.hpp"
 #include "rs/core/unique_fd.hpp"
 #include "rs/io/channel.hpp"
@@ -25,7 +25,7 @@ namespace {
 enum State { kNew = -1, kAdded = 1, kDetached = 2 };
 
 #if RS_HAVE_EPOLL
-// Level-triggered: simpler to reason about, the server always drains to EAGAIN anyway.
+// Level-triggered.
 class EpollPoller final : public Poller {
 public:
     EpollPoller() : epfd_(::epoll_create1(EPOLL_CLOEXEC)), events_(64)
@@ -101,7 +101,7 @@ private:
 #endif
 
 #if RS_HAVE_KQUEUE
-// kqueue has one filter per direction, so interest changes become EV_ADD/EV_DELETE deltas.
+// One filter per direction: EV_ADD/EV_DELETE deltas.
 class KqueuePoller final : public Poller {
 public:
     KqueuePoller() : kq_(::kqueue()), events_(64)
@@ -119,7 +119,7 @@ public:
             if (errno == EINTR) return;
             throwErrno("kevent");
         }
-        // Read and write readiness arrive as separate kevents: merge them per channel.
+        // Merge read/write kevents per channel.
         const std::size_t first = active.size();
         for (int i = 0; i < n; ++i) {
             const struct kevent &k = events_[std::size_t(i)];
@@ -185,7 +185,7 @@ private:
 };
 #endif
 
-// Portable fallback: O(n) per call, but works everywhere and is easy to test against.
+// Portable fallback, O(n) per call.
 class PollPoller final : public Poller {
 public:
     const char *name() const noexcept override { return "poll"; }

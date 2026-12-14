@@ -26,7 +26,7 @@ enum class Error {
     Malformed,          // not three dot-separated parts
     BadEncoding,        // invalid base64url
     BadJson,
-    UnsupportedAlg,     // anything but HS256 -- blocks "alg":"none" and alg confusion
+    UnsupportedAlg,     // not HS256 (blocks alg:none)
     BadSignature,
     Expired,
     NotYetValid,
@@ -41,9 +41,7 @@ using NowFn = std::function<std::int64_t()>;   // unix seconds; injectable for t
 
 std::int64_t systemNow();
 
-// Builder: a readable way to mint tokens.
-//   auto t = jwt::TokenBuilder().subject("vitah").issuer("rs").audience("rs-broker")
-//                .scope("broker:subscribe").ttl(1h).sign(secret);
+// Mints signed tokens.
 class TokenBuilder {
 public:
     explicit TokenBuilder(NowFn now = systemNow) : now_(std::move(now)) {}
@@ -61,9 +59,7 @@ private:
     std::chrono::seconds ttl_{3600};
 };
 
-// HS256 verifier. Checks, in this order: shape, alg, signature (constant time),
-// then exp / nbf (with leeway), iss, aud. Claims are only parsed after the signature
-// is valid, so unauthenticated input never reaches the JSON parser's full surface.
+// HS256 verifier; claims read only after the signature.
 class Verifier {
 public:
     struct Options {

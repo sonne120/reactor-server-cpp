@@ -37,7 +37,7 @@ std::size_t TimerQueue::runExpired(Clock::time_point now)
     }
     std::size_t ran = 0;
     for (Entry &e : due) {
-        if (!live_.contains(e.seq)) continue;            // cancelled by an earlier task in this batch
+        if (!live_.contains(e.seq)) continue;            // cancelled in this batch
         if (e.interval == Duration::zero()) live_.erase(e.seq);
         e.task();
         ++ran;

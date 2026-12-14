@@ -7,7 +7,7 @@
 
 namespace rs {
 
-// ---- chain ------------------------------------------------------------------
+// Chain
 
 void RateLimitHandler::handle(RequestContext &ctx) const
 {
@@ -33,7 +33,7 @@ void AuthenticationHandler::handle(RequestContext &ctx) const
             ctx.server.metrics().authFailed.fetch_add(1, std::memory_order_relaxed);
             log::info(ctx.conn->name(), " from ", ctx.conn->peer().toString(), ": auth failed: ", jwt::toString(*err));
             s.reply(msg::error("unauthorized", jwt::toString(*err)));
-            ctx.conn->shutdown();                  // one try per connection: no online guessing
+            ctx.conn->shutdown();                  // one try per connection
             return;
         }
         s.claims = std::get<jwt::Claims>(r);
@@ -52,7 +52,7 @@ void AuthenticationHandler::handle(RequestContext &ctx) const
 
 void AuthorizationHandler::handle(RequestContext &ctx) const
 {
-    // Authentication says who you are; authorization says what you may do.
+    // Check the command's required scope.
     if (enforce_) {
         if (const Command *cmd = registry_.find(ctx.cmd.verb)) {
             const std::string_view need = cmd->requiredScope();
@@ -71,7 +71,7 @@ void DispatchHandler::handle(RequestContext &ctx) const
     else ctx.session.reply(msg::error("unknown_command", std::string(ctx.cmd.verb)));
 }
 
-// ---- commands ---------------------------------------------------------------
+// Commands
 
 namespace {
 

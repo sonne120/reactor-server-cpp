@@ -16,8 +16,7 @@
 
 namespace rs {
 
-// Facade: wires TcpServer (transport), the handler chain (protocol, auth),
-// Broker (pub/sub) and per-loop housekeeping (timeouts) behind one class.
+// Wires transport, protocol, auth and pub/sub.
 class BrokerServer : NonCopyable {
 public:
     struct Config {
@@ -37,7 +36,7 @@ public:
         int maxViolations = 20;
     };
 
-    // Builder: readable configuration with defaults, validated in build().
+    // Config builder, validated in build().
     class Builder {
     public:
         Builder &listen(const std::string &ip, std::uint16_t port) { c_.listen = InetAddress::parse(ip, port); return *this; }
@@ -68,7 +67,7 @@ public:
     ~BrokerServer();
 
     void start();
-    // Graceful: stop accepting, tell clients "bye", flush, close; then `done` on the base loop.
+    // Stop accepting, send bye, flush, close; then `done`.
     void shutdown(std::chrono::milliseconds grace, std::function<void()> done);
 
     std::uint64_t publish(std::string_view topic, std::string_view payload) { return broker_->publish(topic, payload); }
@@ -99,7 +98,7 @@ private:
     std::unique_ptr<Handler> chain_;
     std::unordered_map<const EventLoop *, std::unique_ptr<LoopState>> loops_;
     bool started_ = false;
-    // Declared last, destroyed first: closing connections calls back into the members above.
+    // Last member: destroyed first.
     TcpServer server_;
 };
 

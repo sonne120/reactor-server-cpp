@@ -1,10 +1,5 @@
-// rs-client: small subscriber/publisher with automatic reconnect.
-//
-//   rs-client [--host 127.0.0.1] [--port 9555] [--token JWT] [--sub ticks.*]... [--pub topic --msg text]
-//
-// Prints every server message (JSON, one per line). Token defaults to $RS_TOKEN.
-#include "args.hpp"
 
+#include "args.hpp"
 #include "rs/core/log.hpp"
 #include "rs/io/event_loop.hpp"
 #include "rs/io/signal_watcher.hpp"
@@ -15,6 +10,7 @@
 #include <csignal>
 #include <cstdio>
 
+//  rs-client [--host 127.0.0.1] [--port 9555] [--token JWT] [--sub ticks.*]... [--pub topic --msg text]
 int main(int argc, char **argv)
 {
     const Args a(argc, argv);

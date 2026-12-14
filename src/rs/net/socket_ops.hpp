@@ -6,14 +6,14 @@
 #include <cstddef>
 #include <sys/types.h>
 
-// Thin, errno-preserving wrappers. Every socket we create is non-blocking + close-on-exec.
+// Thin syscall wrappers; sockets are non-blocking + CLOEXEC.
 namespace rs::sockets {
 
 UniqueFd createNonBlocking(int family);
 void bindOrThrow(int fd, const InetAddress &addr);
 void listenOrThrow(int fd, int backlog = SOMAXCONN);
 int accept(int listenFd, InetAddress *peer);               // -1 + errno, never blocks
-int connect(int fd, const InetAddress &addr);              // 0 or -1 + errno (EINPROGRESS expected)
+int connect(int fd, const InetAddress &addr);              // EINPROGRESS expected
 ssize_t send(int fd, const void *data, std::size_t n);      // never raises SIGPIPE
 ssize_t sendv(int fd, const struct iovec *iov, int count);  // writev without SIGPIPE
 void shutdownWrite(int fd);

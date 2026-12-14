@@ -7,15 +7,15 @@
 
 namespace rs {
 
-// IPv4/IPv6 endpoint (value type over sockaddr_storage).
+// IPv4/IPv6 endpoint.
 class InetAddress {
 public:
     InetAddress() noexcept;
     InetAddress(const sockaddr *sa, socklen_t len) noexcept;
 
-    // Numeric parse, no DNS: "127.0.0.1", "::1", "0.0.0.0".
+    // Numeric only, no DNS.
     static InetAddress parse(const std::string &ip, std::uint16_t port);
-    // DNS via getaddrinfo (blocking: call at startup / in the connector, not in a hot path).
+    // Blocking DNS lookup.
     static std::vector<InetAddress> resolve(const std::string &host, std::uint16_t port);
 
     int family() const noexcept { return storage_.ss_family; }

@@ -19,7 +19,7 @@ struct RequestContext {
     msg::Command cmd;
 };
 
-// Command pattern: one object per verb, looked up by the dispatcher.
+// One object per command verb.
 class Command {
 public:
     virtual ~Command() = default;
@@ -37,11 +37,7 @@ private:
     std::map<std::string, std::unique_ptr<Command>, std::less<>> cmds_;
 };
 
-// Chain of Responsibility: every inbound frame walks the chain until a handler
-// answers it or rejects it. Handlers are stateless (state lives in Session), so
-// one chain is shared by all I/O threads.
-//
-//   frame -> RateLimit -> Authentication -> Authorization(scope) -> Dispatch(Command)
+// frame -> RateLimit -> Authentication -> Authorization -> Dispatch
 class Handler {
 public:
     virtual ~Handler() = default;

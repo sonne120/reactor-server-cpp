@@ -14,9 +14,7 @@ namespace rs {
 
 class Acceptor;
 
-// Multi-reactor TCP server:
-//   base loop:  Acceptor -> pick an I/O loop (round-robin) -> create TcpConnection there
-//   I/O loops:  all reads/writes of their connections, no locks on the data path
+// Base loop accepts; I/O loops own the connections.
 class TcpServer : NonCopyable {
 public:
     struct Options {

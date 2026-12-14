@@ -11,8 +11,7 @@
 
 namespace rs {
 
-// One sub-reactor per thread ("one loop per thread"). The main loop accepts,
-// the pool loops own the connections.
+// One I/O loop per thread.
 class EventLoopThreadPool : NonCopyable {
 public:
     EventLoopThreadPool(EventLoop *base, std::size_t threads, PollerKind kind);
@@ -20,7 +19,7 @@ public:
 
     void start();
     void stop();
-    EventLoop *next();                    // round-robin; the base loop when threads == 0
+    EventLoop *next();                    // round-robin; base loop if no threads
     std::vector<EventLoop *> loops() const;
     std::size_t size() const noexcept { return loops_.size(); }
 
@@ -33,8 +32,7 @@ private:
     std::size_t next_ = 0;
     std::mutex mutex_;
     std::condition_variable ready_;
-    // A loop must not be destroyed while another thread is still inside its quit():
-    // each worker waits for this flag after loop() returns.
+    // Worker waits on this before destroying its loop.
     bool released_ = false;
     std::condition_variable release_;
 };
