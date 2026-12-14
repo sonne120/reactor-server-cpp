@@ -34,7 +34,7 @@ jobs:
             cmake: -DCMAKE_BUILD_TYPE=Debug -DRS_WITH_LIBKQUEUE=ON -DRS_ENABLE_TSAN=ON
             sanitizer: true
           - name: macOS Release
-            os: macos-14
+            os: macos-latest
             cmake: -DCMAKE_BUILD_TYPE=Release
 
     env:
